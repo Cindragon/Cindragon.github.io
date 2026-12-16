@@ -19,7 +19,7 @@ const SITE = 'https://cindragon.github.io';
  * 同一個網域下、但屬於其他 repo 的 GitHub Pages 專案網站，不在這個 dist/ 裡，當成站外連結。
  * 新增其他專案網站連結時，把路徑前綴加在這裡。
  */
-const OTHER_PROJECT_SITES = ['/Leetcode-Practice-Grind-75/'];
+const OTHER_PROJECT_SITES = ['/Leetcode-Practice-Grind-75/', '/Game_Practice/'];
 
 if (!existsSync(dist)) {
   console.error('❌ 找不到 dist/，請先執行 npm run build');
