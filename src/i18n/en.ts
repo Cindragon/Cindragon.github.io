@@ -46,7 +46,7 @@ export const en = {
   'proj1.title': 'LeetCode Portfolio',
   'proj1.desc': '460 problems solved on LeetCode (Easy 189 / Medium 230 / Hard 41), each with its solution in the repo, mostly in C++ with Python and SQL. Backed by a four-level pytest suite, including Hypothesis property-based tests, GitHub Actions CI, and an auto-generated stats page.',
   'proj2.title': 'Mini Games Compilation',
-  'proj2.desc': 'A multi-game compilation integrating Snake, Doodle Jump, and Tetris built with C++ OOP and the SFML library. Features scoring, level progression, and a high-score record system. Practiced the full software lifecycle from design through optimization.',
+  'proj2.desc': 'A compilation of three games — Snake, the platform jumper Sky Hopper and the falling-block puzzle Block Drop — built with C++ OOP. Features scoring, level progression and a high-score record system. First written with SFML, later ported to raylib and compiled to WebAssembly with Emscripten, so it is <strong>playable in the browser</strong>.',
   'proj3.title': 'Cool English Project',
   'proj3.desc': 'Led the planning and execution of 5 online English competitions for the Cool English platform, attracting 56,000+ participants. Organized logistics, coordinated with stakeholders, and implemented a Python automation tool that reduced administrative workload by 80%.',
 

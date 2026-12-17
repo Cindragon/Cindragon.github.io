@@ -46,7 +46,7 @@ export const zh = {
   'proj1.title': 'LeetCode 解題作品集',
   'proj1.desc': 'LeetCode 已解 460 題（Easy 189 / Medium 230 / Hard 41），每題解法皆整理於 repo，以 C++ 為主，並使用 Python 與 SQL。搭配四個層級的 pytest 測試（含 Hypothesis property-based testing）、GitHub Actions CI，以及自動產生的解題統計頁面。',
   'proj2.title': '小遊戲合集',
-  'proj2.desc': '以 C++ 物件導向程式設計與 SFML 函式庫開發，整合貪吃蛇、Doodle Jump 與俄羅斯方塊三款遊戲。具備計分、關卡進度與最高分紀錄系統，完整實踐從設計到優化的軟體開發生命週期。',
+  'proj2.desc': '以 C++ 物件導向程式設計開發，整合貪吃蛇、跳台遊戲 Sky Hopper 與落塊遊戲 Block Drop 三款遊戲，具備計分、關卡進度與最高分紀錄系統。最初以 SFML 開發，後改寫為 raylib，並以 Emscripten 編譯成 WebAssembly，<strong>可直接在瀏覽器遊玩</strong>。',
   'proj3.title': '酷英語專案',
   'proj3.desc': '主導規劃並執行酷英平台的 5 場線上英語競賽，吸引超過 56,000 名參與者。負責跨團隊溝通、協調時程以及規劃專案內容，並實作 Python 自動化工具，將行政工作量降低 80%。',
 
