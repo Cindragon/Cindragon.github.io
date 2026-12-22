@@ -4,14 +4,16 @@
 import satori from 'satori';
 import sharp from 'sharp';
 import { writeFile } from 'node:fs/promises';
+import { fetchWithRetry } from '../src/utils/fetch-retry.mjs';
 
 const TEAL = '#0085a1';
-const css = await (await fetch(
-  'https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&text=JT'
-)).text();
+const css = await fetchWithRetry(
+  'https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&text=JT',
+  (r) => r.text()
+);
 const fontUrl = css.match(/src: url\((.+?)\) format\('(?:opentype|truetype)'\)/)?.[1];
 if (!fontUrl) throw new Error('Google Fonts did not return a TrueType font');
-const font = await (await fetch(fontUrl)).arrayBuffer();
+const font = await fetchWithRetry(fontUrl, (r) => r.arrayBuffer());
 
 const render = (radius) => satori(
   {

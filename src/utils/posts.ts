@@ -41,7 +41,13 @@ export function getReadingMinutes(body = ''): number {
 
 /** 標籤 → 網址用的 slug，例："System Design" → "system-design" */
 export function tagToSlug(tag: string): string {
-  return tag.trim().toLowerCase().replace(/\s+/g, '-');
+  const slug = tag
+    .toLowerCase()
+    .replace(/#/g, '-sharp') // C# → c-sharp（# 在網址裡是錨點）
+    .replace(/[^\p{L}\p{N}+.]+/gu, '-') // 空白、/、? 等 → -；保留中文與 C++ 的 +
+    .replace(/^-+|-+$/g, '');
+  if (!slug) throw new Error(`標籤 "${tag}" 無法轉成網址`);
+  return slug;
 }
 
 export function tagUrl(tag: string, lang: Lang = 'en'): string {

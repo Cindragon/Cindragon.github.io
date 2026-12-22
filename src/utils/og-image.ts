@@ -8,6 +8,7 @@
  */
 import satori from 'satori';
 import sharp from 'sharp';
+import { fetchWithRetry } from './fetch-retry.mjs';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -37,12 +38,10 @@ function loadFont(text: string, weight: Weight): Promise<ArrayBuffer> {
         const cssUrl =
           `https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@${weight}` +
           `&text=${encodeURIComponent(chars)}`;
-        const css = await (await fetch(cssUrl)).text();
+        const css = await fetchWithRetry(cssUrl, (r) => r.text());
         const fontUrl = css.match(/src: url\((.+?)\) format\('(?:opentype|truetype)'\)/)?.[1];
         if (!fontUrl) throw new Error(`OG image: Google Fonts did not return a TrueType font (${weight})`);
-        const res = await fetch(fontUrl);
-        if (!res.ok) throw new Error(`OG image: font download failed (${res.status})`);
-        return res.arrayBuffer();
+        return fetchWithRetry(fontUrl, (r) => r.arrayBuffer());
       })()
     );
   }
