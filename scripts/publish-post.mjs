@@ -112,11 +112,23 @@ function toSlug(str) {
 }
 
 /** 圖片原始檔名 → 乾淨的檔名 */
-function cleanImageName(raw) {
-  return raw
-    .replace(/\s+/g, '-')
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]/g, '');
+function cleanImageName(raw, used) {
+  const name = raw.normalize('NFC').toLowerCase();
+  const dot = name.lastIndexOf('.');
+  const ext = name.slice(dot);
+  // 保留中文等文字，避免「架構圖.png」變成「.png」
+  const stem = name.slice(0, dot).replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'image';
+  let result = stem + ext;
+  for (let i = 2; used.has(result); i++) result = `${stem}-${i}${ext}`;
+  used.add(result);
+  return result;
+}
+
+/** YYYY-MM-DD 而且真的存在（Date.parse 會把 2026-02-30 當成 3 月 2 日） */
+function isRealDate(v) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !isNaN(d.valueOf()) && d.toISOString().startsWith(v);
 }
 
 /** 產生 YAML 安全的字串（JSON 字串也是合法的 YAML 字串） */
@@ -129,7 +141,11 @@ const yamlString = (s) => JSON.stringify(s);
  *  - 還原被跳脫的標題：「\#\#\# 標題」→「### 標題」、「\#\#3. 標題」→「## 3. 標題」
  */
 function cleanContent(raw) {
-  let content = raw.replace(/\r\n/g, '\n').replace(/^\s*\n/, '');
+  let content = raw
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n/g, '\n')
+    .replace(/^---[ \t]*\n(?:[\s\S]*?\n)?---[ \t]*(?:\n|$)/, '') // Obsidian 筆記屬性
+    .replace(/^\s*\n/, '');
 
   content = content.replace(/^((?:\\#)+)[ \t]*(\d+\.)?[ \t]*/gm, (_, hashes, num) => {
     const level = '#'.repeat(hashes.length / 2);
@@ -177,12 +193,13 @@ async function main() {
   const today = new Date().toLocaleDateString('sv-SE'); // 本地時區的 YYYY-MM-DD（toISOString 是 UTC，台灣早上會差一天）
   const pubDate = await askValid(
     '發布日期 (YYYY-MM-DD)',
-    (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) ? null : '日期格式應為 YYYY-MM-DD'),
+    (v) => (isRealDate(v) ? null : '日期格式應為 YYYY-MM-DD，且必須是存在的日期'),
     today
   );
 
   const outputPath = join(BLOG_DIR, `${slug}.md`);
-  if (await fileExists(outputPath)) {
+  const existsLocally = await fileExists(outputPath);
+  if (existsLocally) {
     const overwrite = await askYesNo(`⚠️  src/content/blog/${slug}.md 已存在，要覆蓋嗎？`, false);
     if (!overwrite) fail('已取消，沒有寫入任何檔案');
   }
@@ -202,6 +219,11 @@ async function main() {
 
     console.log('\n🔄 取得最新的 origin/main...');
     git('fetch', 'origin', 'main');
+    // 本機 main 可能落後：遠端已有同名文章時也要先確認
+    if (!existsLocally && gitOutput('ls-tree', '--name-only', 'origin/main', '--', `src/content/blog/${slug}.md`)) {
+      const overwrite = await askYesNo(`⚠️  origin/main 已有 ${slug}.md，要覆蓋嗎？`, false);
+      if (!overwrite) fail('已取消，沒有寫入任何檔案');
+    }
     console.log(`🔀 從 origin/main 建立分支: ${branchName}`);
     git('switch', '-c', branchName, '--no-track', 'origin/main');
   }
@@ -212,6 +234,7 @@ async function main() {
   const imageRegex = /!\[\[([^\]|]+\.(?:png|jpe?g|gif|svg|webp))(?:\|[^\]]*)?\]\]/gi;
   const imageMatches = [...rawContent.matchAll(imageRegex)];
   const imageMap = new Map(); // obsidian name -> web path (null = 找不到)
+  const usedNames = new Set();
   const imageDir = join(ASSETS_BLOG_DIR, slug);
 
   if (imageMatches.length > 0) {
@@ -236,7 +259,7 @@ async function main() {
         continue;
       }
 
-      const fileName = cleanImageName(obsidianName);
+      const fileName = cleanImageName(obsidianName, usedNames);
       // 文章在 src/content/blog/，用相對路徑引用 src/assets/blog/<slug>/ 的圖片
       const webPath = `../../assets/blog/${slug}/${fileName}`;
       await copyFile(srcPath, join(imageDir, fileName));
@@ -285,6 +308,7 @@ async function main() {
     } catch (err) {
       console.error('\n❌ Git 操作失敗:', err.message);
       console.log('   文章已寫入，請手動完成 commit / push');
+      process.exitCode = 1;
       rl.close();
       return;
     }
