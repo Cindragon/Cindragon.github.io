@@ -31,3 +31,6 @@ pnpm-debug.log*
 
 # Claude Code
 .claude/
+
+# AI handoff notes (local only)
+HANDOFF.md
