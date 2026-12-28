@@ -50,6 +50,12 @@ export const en = {
   'proj3.title': 'Cool English Project',
   'proj3.desc': 'Led the planning and execution of 5 online English competitions for the Cool English platform, attracting 56,000+ participants. Organized logistics, coordinated with stakeholders, and implemented a Python automation tool that reduced administrative workload by 80%.',
 
+  'proj4.title': 'Flight Deal Alerts (Chrome Extension)',
+  'proj4.desc': 'Checks the fares on your chosen routes every day and sends a desktop notification when a price is lower than on most recent days. You can also save trips you are still considering and look back at up to 90 days of fares. Your API key and routes are encrypted on your own computer, and nothing is sent until you agree.',
+  'proj4.install': 'Get it on the Chrome Web Store',
+  'proj4.note': 'Requires Chrome on a computer and your own SerpApi API key (free plan available). The interface is in Traditional Chinese.',
+  'proj4.alt': 'The extension listing current fares per route and highlighting one that is cheaper than on most recent days (sample data)',
+
   'skills.title': 'Skills & Certifications',
   'skills.cat.lang': 'Programming Languages',
   'skills.cat.systems': 'Systems & Tools',

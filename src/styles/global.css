@@ -707,6 +707,29 @@ strong { font-weight: 700; color: var(--text); }
   color: var(--teal);
 }
 
+/* 橫跨整列的主打專案：左邊介紹、右邊截圖 */
+.proj-featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: center;
+}
+.proj-body { display: flex; flex-direction: column; min-width: 0; }
+.proj-shot { width: 100%; height: auto; border: 1px solid var(--border); }
+.proj-install { margin-bottom: 18px; }
+.proj-install .proj-install-btn { margin-bottom: 0; }
+.proj-note {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.6;
+  margin-top: 10px;
+}
+/* 手機和平板不能安裝 Chrome 擴充功能，只顯示介紹 */
+@media (hover: none) and (pointer: coarse) {
+  .proj-install .proj-install-btn { display: none; }
+}
+
 /* SKILLS */
 .skills-wrap {
   display: grid;
@@ -1234,6 +1257,7 @@ strong { font-weight: 700; color: var(--text); }
   .about-wrap { grid-template-columns: 1fr; gap: 40px; }
   .about-stats { order: -1; }
   .proj-grid { grid-template-columns: 1fr; }
+  .proj-featured { grid-template-columns: 1fr; }
   .blog-preview-grid { grid-template-columns: 1fr; }
   .skills-wrap { grid-template-columns: 1fr; gap: 30px; }
 }
