@@ -29,6 +29,7 @@
 ```
 src/
 ├── assets/blog/          # 文章圖片（build 時自動最佳化）
+├── assets/projects/      # 專案截圖（同樣自動最佳化）
 ├── components/
 │   ├── pages/            # 頁面主體（HomePage、BlogIndexPage、TagPage），中英路由共用
 │   └── *.astro           # Nav、Hero、About、Experience、Projects、Skills、
